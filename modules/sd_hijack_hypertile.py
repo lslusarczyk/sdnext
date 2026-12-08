@@ -167,19 +167,28 @@ def split_attention(layer: nn.Module, tile_size: int=256, min_tile_size: int=128
                     out = forward(x, *args[1:], **kwargs)
             return out
         return wrapper
+    from modules import shared
     try: # hijack forward method and restore
+        patched = 0
         for name, module in layer.named_modules():
             if module.__class__.__qualname__ in ("Attention", "CrossAttention", "AttnBlock"):
                 if name.endswith("attn2") or name.endswith("attn_2"): # skip cross-attention layers
                     continue
                 setattr(module, "_original_forward", module.forward) # save original forward for recovery later # noqa: B010
                 setattr(module, "forward", self_attn_forward(module.forward)) # noqa: B010
+                patched += 1
+        if patched > 0:
+            shared.model_revision += 1
         yield
     finally:
+        restored = 0
         for _name, module in layer.named_modules():
             if hasattr(module, "_original_forward"): # remove hijack
                 setattr(module, "forward", module._original_forward) # pylint: disable=protected-access # noqa: B010
                 del module._original_forward
+                restored += 1
+        if restored > 0:
+            shared.model_revision += 1
 
 
 def context_hypertile_vae(p):

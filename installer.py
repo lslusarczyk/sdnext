@@ -1082,6 +1082,8 @@ def install_torch_addons():
         install('DeepCache')
     if opts.get('cuda_compile_backend', '') == 'olive-ai':
         install('olive-ai')
+    if opts.get('cuda_compile_backend', '') == 'torch-tweak':
+        install(os.environ.get('TORCH_TWEAK_COMMAND', 'torch-tweak==0.6.0'))
     if not args.experimental:
         uninstall('wandb', quiet=True)
         uninstall('pynvml', quiet=True)
@@ -1674,6 +1676,7 @@ def set_environment():
     os.environ.setdefault('CUDA_LAUNCH_BLOCKING', '0')
     os.environ.setdefault('CUDA_MODULE_LOADING', 'LAZY')
     os.environ.setdefault('DO_NOT_TRACK', '1')
+    os.environ.setdefault('EnableLEO', '1')
     os.environ.setdefault('FORCE_CUDA', '1')
     os.environ.setdefault('DIFFUSERS_TRUST_REMOTE_KERNELS', 'true')
     os.environ.setdefault('GRADIO_ANALYTICS_ENABLED', 'False')

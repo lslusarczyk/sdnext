@@ -19,16 +19,22 @@ def apply_teacache(p):
         return
     if not hasattr(shared.sd_model, 'transformer'):
         return
-    shared.sd_model.transformer.__class__.enable_teacache = shared.opts.teacache_thresh > 0
-    shared.sd_model.transformer.__class__.cnt = 0
-    shared.sd_model.transformer.__class__.num_steps = p.steps
-    shared.sd_model.transformer.__class__.rel_l1_thresh = shared.opts.teacache_thresh # 0.25 for 1.5x speedup, 0.4 for 1.8x speedup, 0.6 for 2.0x speedup, 0.8 for 2.25x speedup
-    shared.sd_model.transformer.__class__.accumulated_rel_l1_distance = 0
-    shared.sd_model.transformer.__class__.previous_modulated_input = None
-    shared.sd_model.transformer.__class__.previous_residual = None
+    cls = shared.sd_model.transformer.__class__
+    config = (shared.opts.teacache_thresh > 0, p.steps, shared.opts.teacache_thresh)
+    changed = getattr(cls, '_torch_tweak_teacache_config', None) != config
+    cls.enable_teacache = shared.opts.teacache_thresh > 0
+    cls.cnt = 0
+    cls.num_steps = p.steps
+    cls.rel_l1_thresh = shared.opts.teacache_thresh # 0.25 for 1.5x speedup, 0.4 for 1.8x speedup, 0.6 for 2.0x speedup, 0.8 for 2.25x speedup
+    cls.accumulated_rel_l1_distance = 0
+    cls.previous_modulated_input = None
+    cls.previous_residual = None
     if shared.sd_model.__class__.__name__.startswith('HiDream'):
-        shared.sd_model.transformer.__class__.ret_steps = p.steps * 0.1
+        cls.ret_steps = p.steps * 0.1
     if shared.sd_model.__class__.__name__.startswith('Lumina2'):
-        shared.sd_model.transformer.__class__.cache = {}
-        shared.sd_model.transformer.__class__.uncond_seq_len = None
+        cls.cache = {}
+        cls.uncond_seq_len = None
+    if changed:
+        cls._torch_tweak_teacache_config = config
+        shared.model_revision += 1
     log.info(f'Transformers cache: type=teacache cls={shared.sd_model.__class__.__name__} thresh={shared.opts.teacache_thresh}')

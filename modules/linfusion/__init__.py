@@ -34,6 +34,7 @@ def apply(pipeline, pretrained: bool = True):
             return
         applied = LinFusion.from_pretrained(model_path, cache_dir=shared.opts.hfcache_dir, local_files_only=shared.opts.offline_mode).to(device=pipeline.unet.device, dtype=pipeline.unet.dtype)
         applied.mount_to(unet=pipeline.unet)
+    shared.model_revision += 1
     log.info(f'Applying LinFusion: class={applied.__class__.__name__} model="{model_path}" modules={len(applied.modules_dict)}')
 
 
@@ -45,3 +46,4 @@ def unapply(pipeline):
     attention.set_diffusers_attention(pipeline)
     devices.torch_gc()
     applied = None
+    shared.model_revision += 1

@@ -83,6 +83,7 @@ def photo_maker(p: processing.StableDiffusionProcessing, app, model: str, input_
         cache_dir=shared.opts.hfcache_dir,
     )
     shared.sd_model.set_adapters(["photomaker"], adapter_weights=[strength])
+    shared.model_revision += 1
 
     # analyze faces
     if is_v2:
@@ -100,6 +101,7 @@ def photo_maker(p: processing.StableDiffusionProcessing, app, model: str, input_
 
     # unload photomaker adapter
     shared.sd_model.unload_lora_weights()
+    shared.model_revision += 1
 
     # restore original pipeline
     shared.opts.data['prompt_attention'] = orig_prompt_attention

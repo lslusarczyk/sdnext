@@ -149,7 +149,9 @@ def apply_freeu(p):
     b2 = p.freeu_b2 if p.freeu_b2 is not None else shared.opts.freeu_b2
     s1 = p.freeu_s1 if p.freeu_s1 is not None else shared.opts.freeu_s1
     s2 = p.freeu_s2 if p.freeu_s2 is not None else shared.opts.freeu_s2
+    previous = (state_enabled, state_freeu_b1, state_freeu_b2, state_freeu_s1, state_freeu_s2)
     state_freeu_b1, state_freeu_b2, state_freeu_s1, state_freeu_s2 = b1, b2, s1, s2
+    changed = False
     if hasattr(shared.sd_model, 'enable_freeu'):
         if enabled:
             freeu_device = get_fft_device()
@@ -157,8 +159,12 @@ def apply_freeu(p):
                 p.extra_generation_params['FreeU'] = f'b1={b1} b2={b2} s1={s1} s2={s2}'
                 shared.sd_model.enable_freeu(s1=s1, s2=s2, b1=b1, b2=b2)
                 state_enabled = True
+                changed = previous != (state_enabled, b1, b2, s1, s2)
         elif state_enabled:
             shared.sd_model.disable_freeu()
             state_enabled = False
+            changed = True
+    if changed:
+        shared.model_revision += 1
     if enabled and state_enabled:
         log.info(f'Applying Free-U: b1={b1} b2={b2} s1={s1} s2={s2}')

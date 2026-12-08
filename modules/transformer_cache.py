@@ -45,6 +45,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     log.warning(f'Transformer cache: method=FasterCache cls={shared.sd_model.__class__.__name__} not compatible')
                 else:
                     diffusers.hooks.apply_faster_cache(module, config)
+                    shared.model_revision += 1
                     log.debug(f'Transformer cache: method=FasterCache module={module.__class__.__name__} config={config}')
 
             if shared.opts.pab_enabled:
@@ -62,6 +63,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     log.warning(f'Transformer cache: method=PyramidAttentionBroadcast cls={shared.sd_model.__class__.__name__} not compatible')
                 else:
                     diffusers.hooks.apply_pyramid_attention_broadcast(module, config)
+                    shared.model_revision += 1
                     log.debug(f'Transformer cache: method=PyramidAttentionBroadcast module={module.__class__.__name__} config={config}')
 
             if shared.opts.ls_enabled:
@@ -79,6 +81,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     module.disable_cache()
                 shared.sd_model.cache_applied = config
                 diffusers.hooks.apply_layer_skip(module, config)
+                shared.model_revision += 1
                 log.debug(f'Transformer cache: method=LayerSkip module={module.__class__.__name__} config={config}')
 
             if shared.opts.mc_enabled:
@@ -94,6 +97,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     module.disable_cache()
                 shared.sd_model.cache_applied = config
                 diffusers.hooks.apply_mag_cache(module, config)
+                shared.model_revision += 1
                 log.debug(f'Transformer cache: method=MagCache module={module.__class__.__name__} config={config}')
 
             if shared.opts.ts_enabled:
@@ -113,6 +117,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     module.disable_cache()
                 shared.sd_model.cache_applied = config
                 diffusers.hooks.apply_taylorseer_cache(module, config)
+                shared.model_revision += 1
                 log.debug(f'Transformer cache: method=TaylorSeerCache module={module.__class__.__name__} config={config}')
 
             if shared.opts.fb_enabled:
@@ -125,6 +130,7 @@ def set_cache(p: processing.StableDiffusionProcessing):
                     module.disable_cache()
                 shared.sd_model.cache_applied = config
                 diffusers.hooks.apply_first_block_cache(module, config)
+                shared.model_revision += 1
                 log.debug(f'Transformer cache: method=FirstBlockCache module={module.__class__.__name__} config={config}')
 
         except Exception as e:

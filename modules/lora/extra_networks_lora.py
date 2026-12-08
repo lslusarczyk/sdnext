@@ -358,6 +358,7 @@ class ExtraNetworkLora(extra_networks.ExtraNetwork):
 
         if has_changed:
             sd_hijack_te.prompt_cache.cache.clear()
+            shared.model_revision += 1
 
         bound = load_method in ('diffusers', 'nunchaku') or any(len(n.modules) > 0 for n in l.loaded_networks) # not applied_layers: a pass over layers already carrying the set writes none
         if len(l.loaded_networks) > 0 and bound and step == 0:
@@ -375,6 +376,7 @@ class ExtraNetworkLora(extra_networks.ExtraNetwork):
             unload_diffusers()
         if force:
             networks.network_deactivate()
+            shared.model_revision += 1
             sd_model = getattr(shared.sd_model, 'pipe', shared.sd_model)
             if sd_model is not None and hasattr(sd_model, 'loaded_loras'):
                 sd_model.loaded_loras.clear() # the sets came off: the same tags without force reload must apply again

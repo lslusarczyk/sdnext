@@ -47,6 +47,7 @@ def apply_cache_dit(pipe):
             calibrator_config=calibrator_config,
         )
         shared.sd_model.has_cache_dit = True
+        shared.model_revision += 1
     except Exception as e:
         log.error(f'Cache-DiT: {e}')
         return
@@ -61,5 +62,6 @@ def unapply_cache_dir(pipe):
         # log.critical(f'Unapply Cache-DiT: {stats}')
         cache_dit.disable_cache(pipe)
         pipe.has_cache_dit = False
+        shared.model_revision += 1
     except Exception:
         return

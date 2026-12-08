@@ -37,6 +37,7 @@ def apply_token_merging(sd_model, p=None):
             )
             log.info(f'Applying ToMe: ratio={tome}')
             sd_model.applied_tome = tome
+            shared.model_revision += 1
         except Exception:
             log.warning(f'Token merging not supported: pipeline={sd_model.__class__.__name__}')
     else:
@@ -64,6 +65,7 @@ def apply_token_merging(sd_model, p=None):
             patch_attention_proc(sd_model.unet, token_merge_args=token_merge_args)
             log.info(f'Applying ToDo: ratio={todo}')
             sd_model.applied_todo = todo
+            shared.model_revision += 1
         except Exception:
             log.warning(f'Token merging not supported: pipeline={sd_model.__class__.__name__}')
     else:
@@ -78,6 +80,7 @@ def remove_token_merging(sd_model):
             import tomesd
             tomesd.remove_patch(sd_model)
             sd_model.applied_tome = 0
+            shared.model_revision += 1
     except Exception:
         pass
     try:
@@ -85,5 +88,6 @@ def remove_token_merging(sd_model):
             from modules.todo.todo_utils import remove_patch
             remove_patch(sd_model)
             sd_model.applied_todo = 0
+            shared.model_revision += 1
     except Exception:
         pass

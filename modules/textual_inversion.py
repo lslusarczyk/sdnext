@@ -138,6 +138,7 @@ def insert_vectors(embedding, tokenizers, text_encoders, hiddensizes):
     Future warning, if another text encoder becomes available with embedding dimensions in [768,1280,4096]
     this may cause collisions.
     """
+    changed = False
     with devices.inference_context():
         for vector, size in zip(embedding.vec, embedding.vector_sizes, strict=False):
             if size not in hiddensizes:
@@ -146,10 +147,14 @@ def insert_vectors(embedding, tokenizers, text_encoders, hiddensizes):
             unk_token_id = tokenizers[idx].convert_tokens_to_ids(tokenizers[idx].unk_token)
             if text_encoders[idx].get_input_embeddings().weight.data.shape[0] != len(tokenizers[idx]):
                 text_encoders[idx].resize_token_embeddings(len(tokenizers[idx]))
+                changed = True
             for token, v in zip(embedding.tokens, vector.unbind(), strict=False):
                 token_id = tokenizers[idx].convert_tokens_to_ids(token)
                 if token_id > unk_token_id:
                     text_encoders[idx].get_input_embeddings().weight.data[token_id] = v
+                    changed = True
+    if changed:
+        shared.model_revision += 1
 
 
 class Embedding:

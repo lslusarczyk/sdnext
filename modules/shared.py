@@ -51,6 +51,7 @@ hide_dirs = {"visible": not cmd_opts.hide_ui_dir_config}
 listfiles = listdir
 xformers_available = False
 compiled_model_state = None
+model_revision = 0
 sd_upscalers = []
 detailer: Detailer | None = None
 tab_names = []

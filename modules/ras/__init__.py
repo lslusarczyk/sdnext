@@ -26,6 +26,7 @@ def apply(pipe, p: processing.StableDiffusionProcessing):
     pipe.transformer.forward = ras_forward.__get__(pipe.transformer, pipe.transformer.__class__) # pylint: disable=no-value-for-parameter
     for block in pipe.transformer.transformer_blocks:
         block.attn.set_processor(RASJointAttnProcessor2_0())
+    shared.model_revision += 1
 
 
 def unapply(pipe):
@@ -35,3 +36,4 @@ def unapply(pipe):
         del pipe.transformer.old_forward
         for block in pipe.transformer.transformer_blocks:
             block.attn.set_processor(JointAttnProcessor2_0())
+        shared.model_revision += 1
